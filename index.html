@@ -114,11 +114,11 @@
 <div class="container">
   <header>
     <div>
-      <h1>Gemini SRT Translator Pro <span style="font-size:0.8rem; color:var(--text-muted); font-weight:normal;">(پشتیبانی UTF-8 / UTF-16 / VTT)</span></h1>
+      <h1>Gemini SRT Translator Pro <span style="font-size:0.8rem; color:var(--text-muted); font-weight:normal;">(Auto-Repair JSON + Auto-Retry)</span></h1>
     </div>
     <div style="display:flex; gap:8px; align-items:center;">
       <span class="badge" id="rpmBadge">0 req/min</span>
-      <span class="badge" style="color:var(--success);">آماده کار</span>
+      <span class="badge" style="color:var(--success);">ضد خطای JSON و 503</span>
     </div>
   </header>
 
@@ -178,7 +178,7 @@
 قوانین:
 1. از ترجمه تحت‌اللفظی و ماشینی پرهیز کن و اصطلاحات عامیانه را به معادل طبیعی فارسی برگردان.
 2. تگ‌های قالب‌بندی مثل <i> یا </i> را حفظ کن.
-3. خطوط کوتاه و خوش‌خوان باشند و ساختار JSON خروجی دقیقاً مطابق ورودی حفظ شود.</textarea>
+3. در ترجمه فارسی از گیومه دوتایی (") استفاده نکن (به جای آن از «» استفاده کن) تا ساختار JSON کاملاً سالم بماند.</textarea>
         </div>
         <div>
           <label>واژه‌نامه اختصاصی / نام شخصیت‌ها (اختیاری)</label>
@@ -232,7 +232,7 @@ Beverly Hills = بورلی هیلز"></textarea>
         <div class="grid-2">
           <div>
             <label>تعداد خط در هر بسته (Blocks / Batch)</label>
-            <input type="number" id="batchSize" value="25" min="5" max="100" />
+            <input type="number" id="batchSize" value="20" min="5" max="100" />
           </div>
           <div>
             <label>مکث بین بسته‌ها (ثانیه)</label>
@@ -340,30 +340,21 @@ Beverly Hills = بورلی هیلز"></textarea>
     setLog("", "حافظه فایل پاک شد.");
   }
 
-  // Decode ArrayBuffer supporting UTF-8, UTF-16LE, UTF-16BE
   function decodeSubtitleBuffer(buffer) {
     const bytes = new Uint8Array(buffer);
     if (bytes.length >= 2) {
-      if (bytes[0] === 0xFF && bytes[1] === 0xFE) {
-        return new TextDecoder("utf-16le").decode(bytes);
-      }
-      if (bytes[0] === 0xFE && bytes[1] === 0xFF) {
-        return new TextDecoder("utf-16be").decode(bytes);
-      }
+      if (bytes[0] === 0xFF && bytes[1] === 0xFE) return new TextDecoder("utf-16le").decode(bytes);
+      if (bytes[0] === 0xFE && bytes[1] === 0xFF) return new TextDecoder("utf-16be").decode(bytes);
     }
-    // Check if there are null bytes indicating UTF-16 without BOM
     let nullCount = 0;
     const sampleLen = Math.min(bytes.length, 200);
     for (let i = 0; i < sampleLen; i++) {
       if (bytes[i] === 0) nullCount++;
     }
-    if (nullCount > sampleLen * 0.2) {
-      return new TextDecoder("utf-16le").decode(bytes);
-    }
+    if (nullCount > sampleLen * 0.2) return new TextDecoder("utf-16le").decode(bytes);
     return new TextDecoder("utf-8").decode(bytes);
   }
 
-  // Universal SRT / VTT Parser
   function parseSRT(rawText) {
     if (!rawText) return [];
     const clean = rawText
@@ -375,17 +366,12 @@ Beverly Hills = بورلی هیلز"></textarea>
     const lines = clean.split("\n");
     const parsed = [];
     let currentBlock = null;
-
-    // Match any timestamp line like 00:00:01,000 --> 00:00:04,000 or 00:01.000 --> 00:04.000
     const timeRegex = /(\d{1,2}:)?\d{2}:\d{2}[,.]\d{3}\s*-->\s*(\d{1,2}:)?\d{2}:\d{2}[,.]\d{3}/;
 
     for (let i = 0; i < lines.length; i++) {
       const line = lines[i].trim();
-
       if (timeRegex.test(line)) {
-        // Save previous block if exists
         if (currentBlock) {
-          // If the last line of previous block was actually the index number of this new block, remove it
           if (currentBlock.textLines.length > 0 && /^\d+$/.test(currentBlock.textLines[currentBlock.textLines.length - 1].trim())) {
             currentBlock.textLines.pop();
           }
@@ -396,25 +382,15 @@ Beverly Hills = بورلی هیلز"></textarea>
             trans: ""
           });
         }
-
-        // Determine index from previous line if it's purely digits
         let idxStr = String(parsed.length + 1);
         if (i > 0 && /^\d+$/.test(lines[i - 1].trim())) {
           idxStr = lines[i - 1].trim();
         }
-
-        currentBlock = {
-          index: idxStr,
-          time: line,
-          textLines: []
-        };
+        currentBlock = { index: idxStr, time: line, textLines: [] };
       } else if (currentBlock) {
-        if (line !== "") {
-          currentBlock.textLines.push(lines[i].trim());
-        }
+        if (line !== "") currentBlock.textLines.push(lines[i].trim());
       }
     }
-
     if (currentBlock) {
       parsed.push({
         index: currentBlock.index,
@@ -423,7 +399,6 @@ Beverly Hills = بورلی هیلز"></textarea>
         trans: ""
       });
     }
-
     return parsed.filter(item => item.orig.length > 0);
   }
 
@@ -466,7 +441,7 @@ Beverly Hills = بورلی هیلز"></textarea>
   function updateUIState() {
     const total = subtitles.length;
     const translatedCount = subtitles.filter(s => s.trans && s.trans.trim() !== "").length;
-    const batchSize = parseInt($("batchSize").value, 10) || 25;
+    const batchSize = parseInt($("batchSize").value, 10) || 20;
     const totalBatches = total > 0 ? Math.ceil(total / batchSize) : 0;
 
     $("statsText").textContent = total > 0
@@ -510,6 +485,34 @@ Beverly Hills = بورلی هیلز"></textarea>
     tbody.innerHTML = rows.join("");
   }
 
+  // Safe JSON parser with auto-repair for truncated or slightly malformed model outputs
+  function safeParseGeminiJSON(rawText) {
+    let cleaned = rawText.trim();
+    // Strip markdown code fences if present
+    cleaned = cleaned.replace(/^```json\s*/i, "").replace(/^```\s*/i, "").replace(/\s*```$/i, "").trim();
+
+    try {
+      return JSON.parse(cleaned);
+    } catch (e1) {
+      // Attempt to salvage all complete {"id": X, "translation": "..."} objects inside a truncated array
+      const salvaged = [];
+      const itemRegex = /\{\s*"id"\s*:\s*(\d+)\s*,\s*"translation"\s*:\s*"((?:[^"\\]|\\.)*)"\s*\}/g;
+      let match;
+      while ((match = itemRegex.exec(cleaned)) !== null) {
+        try {
+          const decodedStr = JSON.parse('"' + match[2] + '"');
+          salvaged.push({ id: parseInt(match[1], 10), translation: decodedStr });
+        } catch (e2) {
+          salvaged.push({ id: parseInt(match[1], 10), translation: match[2].replace(/\\n/g, "\n").replace(/\\"/g, '"') });
+        }
+      }
+      if (salvaged.length > 0) {
+        return salvaged;
+      }
+      throw e1;
+    }
+  }
+
   const sleep = (ms) => new Promise(res => setTimeout(res, ms));
 
   async function callGeminiWithRetry(items, contextLines, signal, maxRetries = 6) {
@@ -519,7 +522,7 @@ Beverly Hills = بورلی هیلز"></textarea>
     const sysPrompt = $("systemPrompt").value.trim();
     const glossary = $("glossary").value.trim();
 
-    let fullInstruction = sysPrompt + "\nTarget Language: " + targetLang + "\nReturn ONLY a JSON array matching the input IDs.";
+    let fullInstruction = sysPrompt + "\nTarget Language: " + targetLang + "\nReturn ONLY a valid JSON array matching the input IDs. Never use unescaped double quotes inside translation text; use « and » instead.";
     if (glossary) {
       fullInstruction += "\n\nGlossary / Fixed Terms:\n" + glossary;
     }
@@ -530,13 +533,14 @@ Beverly Hills = بورلی هیلز"></textarea>
     }
     userContent += "Translate the following subtitle items:\n" + JSON.stringify(items);
 
-    const url = "https://generativelanguage.googleapis.com/v1beta/models/" + encodeURIComponent(model) + ":generateContent?key=" + encodeURIComponent(apiKey);
+    const url = "[https://generativelanguage.googleapis.com/v1beta/models/](https://generativelanguage.googleapis.com/v1beta/models/)" + encodeURIComponent(model) + ":generateContent?key=" + encodeURIComponent(apiKey);
 
     const body = {
       systemInstruction: { parts: [{ text: fullInstruction }] },
       contents: [{ role: "user", parts: [{ text: userContent }] }],
       generationConfig: {
         temperature: 0.3,
+        maxOutputTokens: 8192,
         responseMimeType: "application/json",
         responseSchema: {
           type: "ARRAY",
@@ -558,32 +562,45 @@ Beverly Hills = بورلی هیلز"></textarea>
       requestTimestamps.push(Date.now());
       updateRPM();
 
-      const response = await fetch(url, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(body),
-        signal: signal
-      });
+      try {
+        const response = await fetch(url, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(body),
+          signal: signal
+        });
 
-      if (response.ok) {
-        const data = await response.json();
-        const text = data && data.candidates && data.candidates[0] && data.candidates[0].content && data.candidates[0].content.parts && data.candidates[0].content.parts[0] && data.candidates[0].content.parts[0].text;
-        if (!text) throw new Error("پاسخ خالی از مدل دریافت شد.");
-        return JSON.parse(text);
-      }
-
-      if (response.status === 503 || response.status === 429 || response.status === 500) {
-        if (attempt === maxRetries) {
-          throw new Error("سرور گوگل پس از " + maxRetries + " تلاش مجدد همچنان شلوغ است (کد " + response.status + ").");
+        if (response.ok) {
+          const data = await response.json();
+          const text = data && data.candidates && data.candidates[0] && data.candidates[0].content && data.candidates[0].content.parts && data.candidates[0].content.parts[0] && data.candidates[0].content.parts[0].text;
+          if (!text) throw new Error("پاسخ خالی از مدل دریافت شد.");
+          return safeParseGeminiJSON(text);
         }
-        const waitSec = Math.min(30, Math.pow(2, attempt) + 2);
-        setLog("working", "سرور گوگل شلوغ است (خطای " + response.status + ") — تلاش مجدد (" + attempt + "/" + maxRetries + ") تا " + waitSec + " ثانیه دیگر...");
-        await sleep(waitSec * 1000);
-        continue;
-      }
 
-      const errData = await response.json().catch(() => ({}));
-      throw new Error((errData && errData.error && errData.error.message) || ("HTTP Error " + response.status));
+        if (response.status === 503 || response.status === 429 || response.status === 500) {
+          if (attempt === maxRetries) {
+            throw new Error("سرور گوگل پس از " + maxRetries + " تلاش مجدد همچنان شلوغ است (کد " + response.status + ").");
+          }
+          const waitSec = Math.min(30, Math.pow(2, attempt) + 2);
+          setLog("working", "سرور گوگل شلوغ است (خطای " + response.status + ") — تلاش مجدد (" + attempt + "/" + maxRetries + ") تا " + waitSec + " ثانیه دیگر...");
+          await sleep(waitSec * 1000);
+          continue;
+        }
+
+        const errData = await response.json().catch(() => ({}));
+        throw new Error((errData && errData.error && errData.error.message) || ("HTTP Error " + response.status));
+
+      } catch (err) {
+        if (err.name === "AbortError") throw err;
+        // Retry automatically on JSON parse errors or transient network drops
+        if (attempt < maxRetries && (err instanceof SyntaxError || err.message.includes("JSON") || err.message.includes("پاسخ خالی") || err.message.includes("Failed to fetch"))) {
+          const waitSec = 3 * attempt;
+          setLog("working", "خروجی مدل ناقص بود — تلاش مجدد خودکار (" + attempt + "/" + maxRetries + ") تا " + waitSec + " ثانیه دیگر...");
+          await sleep(waitSec * 1000);
+          continue;
+        }
+        throw err;
+      }
     }
   }
 
@@ -599,32 +616,26 @@ Beverly Hills = بورلی هیلز"></textarea>
     abortController = new AbortController();
     updateUIState();
 
-    const batchSize = parseInt($("batchSize").value, 10) || 25;
+    const batchSize = parseInt($("batchSize").value, 10) || 20;
     const delaySec = parseFloat($("delaySec").value) || 0;
 
-    const untranslatedIndices = [];
-    for (let i = 0; i < subtitles.length; i++) {
-      if (!subtitles[i].trans || subtitles[i].trans.trim() === "") {
-        untranslatedIndices.push(i);
+    // Loop dynamically so even partially salvaged batches get completed automatically
+    while (isRunning) {
+      const untranslatedIndices = [];
+      for (let i = 0; i < subtitles.length; i++) {
+        if (!subtitles[i].trans || subtitles[i].trans.trim() === "") {
+          untranslatedIndices.push(i);
+        }
       }
-    }
 
-    if (untranslatedIndices.length === 0) {
-      setLog("done", "تمام خطوط قبلاً ترجمه شده‌اند!");
-      isRunning = false;
-      updateUIState();
-      return;
-    }
+      if (untranslatedIndices.length === 0) {
+        setLog("done", "✅ ترجمه کل فایل با موفقیت به پایان رسید!");
+        break;
+      }
 
-    const batches = [];
-    for (let i = 0; i < untranslatedIndices.length; i += batchSize) {
-      batches.push(untranslatedIndices.slice(i, i + batchSize));
-    }
-
-    for (let b = 0; b < batches.length; b++) {
-      if (!isRunning) break;
-      const batchIndices = batches[b];
+      const batchIndices = untranslatedIndices.slice(0, batchSize);
       const firstIdx = batchIndices[0];
+      const remainingBatches = Math.ceil(untranslatedIndices.length / batchSize);
 
       const contextLines = [];
       for (let c = Math.max(0, firstIdx - 3); c < firstIdx; c++) {
@@ -635,21 +646,26 @@ Beverly Hills = بورلی هیلز"></textarea>
 
       const payloadItems = batchIndices.map(idx => ({ id: idx, text: subtitles[idx].orig }));
 
-      setLog("working", "در حال ترجمه بسته " + (b + 1) + " از " + batches.length + " (خطوط #" + subtitles[batchIndices[0]].index + " تا #" + subtitles[batchIndices[batchIndices.length - 1]].index + ")...");
+      setLog("working", "در حال ترجمه خطوط #" + subtitles[batchIndices[0]].index + " تا #" + subtitles[batchIndices[batchIndices.length - 1]].index + " (" + remainingBatches + " بسته باقی‌مانده)...");
 
       try {
         const results = await callGeminiWithRetry(payloadItems, contextLines, abortController.signal);
+        let appliedCount = 0;
         for (const resItem of results) {
-          if (subtitles[resItem.id] !== undefined) {
+          if (subtitles[resItem.id] !== undefined && resItem.translation && resItem.translation.trim() !== "") {
             subtitles[resItem.id].trans = resItem.translation.trim();
             const rowTa = document.querySelector("#row-" + resItem.id + " textarea");
             if (rowTa) rowTa.value = subtitles[resItem.id].trans;
+            appliedCount++;
           }
+        }
+        if (appliedCount === 0) {
+          throw new Error("مدل ترجمه‌ای برای این بسته برنگرداند.");
         }
         saveProgress();
         updateUIState();
 
-        if (b < batches.length - 1 && isRunning && delaySec > 0) {
+        if (isRunning && delaySec > 0 && untranslatedIndices.length > batchSize) {
           await sleep(delaySec * 1000);
         }
       } catch (err) {
@@ -664,10 +680,6 @@ Beverly Hills = بورلی هیلز"></textarea>
 
     isRunning = false;
     updateUIState();
-    const remaining = subtitles.filter(s => !s.trans || s.trans.trim() === "").length;
-    if (remaining === 0) {
-      setLog("done", "✅ ترجمه کل فایل با موفقیت به پایان رسید!");
-    }
   }
 
   async function retrySingleBlock(idx) {
@@ -699,7 +711,7 @@ Beverly Hills = بورلی هیلز"></textarea>
     if (!apiKey) return alert("ابتدا کلید API را وارد کنید.");
     setLog("working", "در حال دریافت لیست مدل‌های مجاز از Google AI Studio...");
     try {
-      const res = await fetch("https://generativelanguage.googleapis.com/v1beta/models?key=" + encodeURIComponent(apiKey));
+      const res = await fetch("[https://generativelanguage.googleapis.com/v1beta/models?key=](https://generativelanguage.googleapis.com/v1beta/models?key=)" + encodeURIComponent(apiKey));
       const data = await res.json();
       if (!res.ok) throw new Error((data && data.error && data.error.message) || ("HTTP " + res.status));
 
@@ -829,7 +841,7 @@ Beverly Hills = بورلی هیلز"></textarea>
         $("fileLabel").textContent = "✅ بازیابی‌شده: " + currentFileName + " (" + subtitles.length + " خط)";
         updateUIState();
         renderTable();
-        setLog("done", "جلسه قبلی بازیابی شد.");
+        setLog("done", "جلسه قبلی بازیابی شد (آماده ادامه از خط باقی‌مانده).");
       }
     }
   } catch (e) {}
