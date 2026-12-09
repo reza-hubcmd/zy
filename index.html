@@ -6,16 +6,9 @@
   <title>Gemini SRT Translator Pro</title>
   <style>
     :root {
-      --bg: #0f1117;
-      --surface: #181b23;
-      --surface-2: #222632;
-      --border: #2e3444;
-      --text: #e6e8ef;
-      --text-muted: #949ba8;
-      --accent: #f59e0b;
-      --accent-hover: #d97706;
-      --success: #10b981;
-      --danger: #ef4444;
+      --bg: #0f1117; --surface: #181b23; --surface-2: #222632; --border: #2e3444;
+      --text: #e6e8ef; --text-muted: #949ba8; --accent: #f59e0b; --accent-hover: #d97706;
+      --success: #10b981; --danger: #ef4444;
     }
     * { box-sizing: border-box; font-family: Tahoma, 'Segoe UI', sans-serif; }
     body { margin: 0; padding: 16px; background: var(--bg); color: var(--text); line-height: 1.6; }
@@ -68,12 +61,10 @@
     .btn-danger:disabled { opacity: 0.4; cursor: not-allowed; }
     .btn-success { background: var(--success); color: #000; }
     .btn-success:disabled { opacity: 0.4; cursor: not-allowed; }
-
     .file-box {
       border: 2px dashed var(--border); border-radius: 10px; padding: 14px;
       background: rgba(255,255,255,0.01); text-align: center;
     }
-    .file-box.dragover { border-color: var(--accent); background: rgba(245,158,11,0.08); }
     .status-bar {
       display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center;
       background: var(--surface-2); padding: 12px 16px; border-radius: 10px;
@@ -89,7 +80,6 @@
     .dot.working { background: var(--accent); box-shadow: 0 0 8px var(--accent); }
     .dot.error { background: var(--danger); }
     .dot.done { background: var(--success); }
-
     table { width: 100%; border-collapse: collapse; margin-top: 10px; font-size: 0.9rem; }
     th {
       text-align: right; padding: 10px; background: var(--surface-2);
@@ -114,15 +104,14 @@
 <div class="container">
   <header>
     <div>
-      <h1>Gemini SRT Translator Pro <span style="font-size:0.8rem; color:var(--text-muted); font-weight:normal;">(Auto-Repair JSON + Auto-Retry)</span></h1>
+      <h1>Gemini SRT Translator Pro <span style="font-size:0.8rem; color:var(--text-muted); font-weight:normal;">(Standard API Mode)</span></h1>
     </div>
     <div style="display:flex; gap:8px; align-items:center;">
       <span class="badge" id="rpmBadge">0 req/min</span>
-      <span class="badge" style="color:var(--success);">ضد خطای JSON و 503</span>
+      <span class="badge" style="color:var(--success);">سازگار با تمام پراکسی‌ها</span>
     </div>
   </header>
 
-  <!-- Step 1 -->
   <div class="card">
     <div class="card-title"><span class="step-num">1</span> تنظیمات API و انتخاب مدل Gemini</div>
     <div class="grid-3">
@@ -138,29 +127,14 @@
         <label>انتخاب مدل یا تایپ دستی Model ID</label>
         <div style="display:flex; gap:6px;">
           <select id="modelSelect" class="ltr" style="width:55%;">
-            <optgroup label="Gemini 4 Series">
-              <option value="gemini-4-hydrogen" selected>Gemini 4 Hydrogen</option>
-              <option value="gemini-4-neon">Gemini 4 Neon</option>
-              <option value="gemini-4-carbon">Gemini 4 Carbon</option>
-              <option value="gemini-4-argon">Gemini 4 Argon</option>
-            </optgroup>
-            <optgroup label="Gemini 3.x Series">
-              <option value="gemini-3.8-flash">Gemini 3.8 Flash</option>
-              <option value="gemini-3.7-flash">Gemini 3.7 Flash</option>
-              <option value="gemini-3.6-flash">Gemini 3.6 Flash</option>
-              <option value="gemini-3.5-flash">Gemini 3.5 Flash</option>
-              <option value="gemini-3.5-flash-lite">Gemini 3.5 Flash-Lite</option>
-              <option value="gemini-3.1-pro-preview">Gemini 3.1 Pro (Preview)</option>
-              <option value="gemini-3.1-flash-lite">Gemini 3.1 Flash-Lite</option>
-              <option value="gemini-3-flash-preview">Gemini 3 Flash (Preview)</option>
-            </optgroup>
-            <optgroup label="Gemini 2.5 Series">
-              <option value="gemini-2.5-pro">Gemini 2.5 Pro</option>
-              <option value="gemini-2.5-flash">Gemini 2.5 Flash</option>
-              <option value="gemini-2.5-flash-lite">Gemini 2.5 Flash-Lite</option>
-            </optgroup>
+            <option value="gemini-2.5-flash" selected>Gemini 2.5 Flash (پایدارترین)</option>
+            <option value="gemini-2.5-flash-lite">Gemini 2.5 Flash-Lite</option>
+            <option value="gemini-2.5-pro">Gemini 2.5 Pro</option>
+            <option value="gemini-3-flash-preview">Gemini 3 Flash (Preview)</option>
+            <option value="gemini-3.1-pro-preview">Gemini 3.1 Pro (Preview)</option>
+            <option value="gemini-3.1-flash-lite">Gemini 3.1 Flash-Lite</option>
           </select>
-          <input type="text" id="modelId" class="ltr" value="gemini-4-hydrogen" placeholder="Model ID..." style="width:45%;" />
+          <input type="text" id="modelId" class="ltr" value="gemini-2.5-flash" placeholder="Model ID..." style="width:45%;" />
         </div>
       </div>
       <div>
@@ -173,30 +147,28 @@
       <summary>⚙️ تنظیمات پیشرفته پرامپت، واژه‌نامه (Glossary) و حافظه</summary>
       <div class="grid-2" style="margin-top:12px;">
         <div>
-          <label>دستورالعمل سیستم (System Prompt)</label>
+          <label>دستورالعمل ترجمه (Prompt)</label>
           <textarea id="systemPrompt" rows="5">تو یک مترجم حرفه‌ای فیلم و سریال هستی. زیرنویس‌ها را به فارسی روان، طبیعی و محاوره‌ای (متناسب با لحن شخصیت‌ها) ترجمه کن.
 قوانین:
 1. از ترجمه تحت‌اللفظی و ماشینی پرهیز کن و اصطلاحات عامیانه را به معادل طبیعی فارسی برگردان.
 2. تگ‌های قالب‌بندی مثل <i> یا </i> را حفظ کن.
-3. در ترجمه فارسی از گیومه دوتایی (") استفاده نکن (به جای آن از «» استفاده کن) تا ساختار JSON کاملاً سالم بماند.</textarea>
+3. در ترجمه فارسی به جای گیومه دوتایی از «» استفاده کن.</textarea>
         </div>
         <div>
           <label>واژه‌نامه اختصاصی / نام شخصیت‌ها (اختیاری)</label>
           <textarea id="glossary" rows="5" placeholder="مثال:
 Brandon = برندون
 Brenda = برندا
-Dylan = دیلن
-Beverly Hills = بورلی هیلز"></textarea>
+Dylan = دیلن"></textarea>
         </div>
       </div>
       <div style="margin-top:10px; display:flex; gap:10px; flex-wrap:wrap;">
-        <button class="btn btn-secondary" type="button" id="saveSettingsBtn">💾 ذخیره تنظیمات در مرورگر</button>
+        <button class="btn btn-secondary" type="button" id="saveSettingsBtn">💾 ذخیره تنظیمات</button>
         <button class="btn btn-danger" type="button" id="clearSessionBtn">🗑️ پاک کردن حافظه فایل فعلی</button>
       </div>
     </details>
   </div>
 
-  <!-- Step 2 -->
   <div class="card">
     <div class="card-title"><span class="step-num">2</span> بارگذاری فایل زیرنویس (.srt) و اجرای ترجمه</div>
 
@@ -248,7 +220,6 @@ Beverly Hills = بورلی هیلز"></textarea>
     </div>
   </div>
 
-  <!-- Step 3 -->
   <div class="card">
     <div class="card-title" style="justify-content:space-between;">
       <div><span class="step-num">3</span> بررسی، ویرایش و بازترجمه خطوط</div>
@@ -407,7 +378,7 @@ Beverly Hills = بورلی هیلز"></textarea>
     if (subtitles.length === 0) {
       $("fileLabel").style.color = "var(--danger)";
       $("fileLabel").textContent = "خطا: فرمت تایم‌کد زیرنویس در فایل پیدا نشد!";
-      setLog("error", "فایل خوانده شد (" + content.length + " کاراکتر) اما تایم‌کد SRT معتبر نداشت.");
+      setLog("error", "تایم‌کد SRT معتبر در فایل پیدا نشد.");
       updateUIState();
       renderTable();
       return;
@@ -417,7 +388,7 @@ Beverly Hills = بورلی هیلز"></textarea>
     saveProgress();
     updateUIState();
     renderTable();
-    setLog("done", "✅ " + subtitles.length + " بلاک زیرنویس بارگذاری شد. دکمه «شروع / ادامه ترجمه» را بزنید.");
+    setLog("done", "✅ " + subtitles.length + " بلاک زیرنویس بارگذاری شد.");
   }
 
   async function handleFile(file) {
@@ -425,8 +396,6 @@ Beverly Hills = بورلی هیلز"></textarea>
     currentFileName = file.name.replace(/\.srt$/i, "") + ".fa.srt";
     $("fileLabel").style.color = "var(--accent)";
     $("fileLabel").textContent = "⏳ در حال پردازش " + file.name + " ...";
-    setLog("working", "در حال خواندن فایل " + file.name + " ...");
-
     try {
       const buffer = await file.arrayBuffer();
       const text = decodeSubtitleBuffer(buffer);
@@ -485,16 +454,19 @@ Beverly Hills = بورلی هیلز"></textarea>
     tbody.innerHTML = rows.join("");
   }
 
-  // Safe JSON parser with auto-repair for truncated or slightly malformed model outputs
   function safeParseGeminiJSON(rawText) {
     let cleaned = rawText.trim();
-    // Strip markdown code fences if present
     cleaned = cleaned.replace(/^```json\s*/i, "").replace(/^```\s*/i, "").replace(/\s*```$/i, "").trim();
+
+    const firstBracket = cleaned.indexOf("[");
+    const lastBracket = cleaned.lastIndexOf("]");
+    if (firstBracket !== -1 && lastBracket !== -1 && lastBracket > firstBracket) {
+      cleaned = cleaned.slice(firstBracket, lastBracket + 1);
+    }
 
     try {
       return JSON.parse(cleaned);
     } catch (e1) {
-      // Attempt to salvage all complete {"id": X, "translation": "..."} objects inside a truncated array
       const salvaged = [];
       const itemRegex = /\{\s*"id"\s*:\s*(\d+)\s*,\s*"translation"\s*:\s*"((?:[^"\\]|\\.)*)"\s*\}/g;
       let match;
@@ -506,9 +478,7 @@ Beverly Hills = بورلی هیلز"></textarea>
           salvaged.push({ id: parseInt(match[1], 10), translation: match[2].replace(/\\n/g, "\n").replace(/\\"/g, '"') });
         }
       }
-      if (salvaged.length > 0) {
-        return salvaged;
-      }
+      if (salvaged.length > 0) return salvaged;
       throw e1;
     }
   }
@@ -517,42 +487,29 @@ Beverly Hills = بورلی هیلز"></textarea>
 
   async function callGeminiWithRetry(items, contextLines, signal, maxRetries = 6) {
     const apiKey = $("apiKey").value.trim();
-    const model = $("modelId").value.trim() || "gemini-4-hydrogen";
+    const model = $("modelId").value.trim().replace(/^models\//, "") || "gemini-2.5-flash";
     const targetLang = $("targetLang").value.trim();
     const sysPrompt = $("systemPrompt").value.trim();
     const glossary = $("glossary").value.trim();
 
-    let fullInstruction = sysPrompt + "\nTarget Language: " + targetLang + "\nReturn ONLY a valid JSON array matching the input IDs. Never use unescaped double quotes inside translation text; use « and » instead.";
+    let promptText = sysPrompt + "\nTarget Language: " + targetLang + "\n";
+    promptText += 'Output format: Return ONLY a raw valid JSON array like [{"id": 0, "translation": "..."}] with no markdown and no extra text. Use « and » instead of double quotes inside translations.\n';
     if (glossary) {
-      fullInstruction += "\n\nGlossary / Fixed Terms:\n" + glossary;
+      promptText += "\nGlossary / Fixed Terms:\n" + glossary + "\n";
     }
-
-    let userContent = "";
     if (contextLines.length > 0) {
-      userContent += "Previous context (for tone & continuity only, DO NOT include in output):\n" + contextLines.join("\n") + "\n\n";
+      promptText += "\nPrevious context (for tone only, do NOT include in output):\n" + contextLines.join("\n") + "\n";
     }
-    userContent += "Translate the following subtitle items:\n" + JSON.stringify(items);
+    promptText += "\nTranslate these subtitle items:\n" + JSON.stringify(items);
 
     const url = "[https://generativelanguage.googleapis.com/v1beta/models/](https://generativelanguage.googleapis.com/v1beta/models/)" + encodeURIComponent(model) + ":generateContent?key=" + encodeURIComponent(apiKey);
 
+    // Standard lightweight payload compatible with all proxies & models
     const body = {
-      systemInstruction: { parts: [{ text: fullInstruction }] },
-      contents: [{ role: "user", parts: [{ text: userContent }] }],
+      contents: [{ parts: [{ text: promptText }] }],
       generationConfig: {
         temperature: 0.3,
-        maxOutputTokens: 8192,
-        responseMimeType: "application/json",
-        responseSchema: {
-          type: "ARRAY",
-          items: {
-            type: "OBJECT",
-            properties: {
-              id: { type: "INTEGER" },
-              translation: { type: "STRING" }
-            },
-            required: ["id", "translation"]
-          }
-        }
+        maxOutputTokens: 8192
       }
     };
 
@@ -577,12 +534,12 @@ Beverly Hills = بورلی هیلز"></textarea>
           return safeParseGeminiJSON(text);
         }
 
-        if (response.status === 503 || response.status === 429 || response.status === 500) {
+        if ([405, 429, 500, 502, 503, 504].includes(response.status)) {
           if (attempt === maxRetries) {
-            throw new Error("سرور گوگل پس از " + maxRetries + " تلاش مجدد همچنان شلوغ است (کد " + response.status + ").");
+            throw new Error("خطای مداوم شبکه/سرور (کد " + response.status + ") — احتمالاً نود پراکسی یا مدل انتخاب‌شده در دسترس نیست.");
           }
-          const waitSec = Math.min(30, Math.pow(2, attempt) + 2);
-          setLog("working", "سرور گوگل شلوغ است (خطای " + response.status + ") — تلاش مجدد (" + attempt + "/" + maxRetries + ") تا " + waitSec + " ثانیه دیگر...");
+          const waitSec = Math.min(25, Math.pow(2, attempt) + 1);
+          setLog("working", "خطای موقت شبکه/سرور (" + response.status + ") — تلاش مجدد (" + attempt + "/" + maxRetries + ") تا " + waitSec + " ثانیه دیگر...");
           await sleep(waitSec * 1000);
           continue;
         }
@@ -592,10 +549,9 @@ Beverly Hills = بورلی هیلز"></textarea>
 
       } catch (err) {
         if (err.name === "AbortError") throw err;
-        // Retry automatically on JSON parse errors or transient network drops
         if (attempt < maxRetries && (err instanceof SyntaxError || err.message.includes("JSON") || err.message.includes("پاسخ خالی") || err.message.includes("Failed to fetch"))) {
           const waitSec = 3 * attempt;
-          setLog("working", "خروجی مدل ناقص بود — تلاش مجدد خودکار (" + attempt + "/" + maxRetries + ") تا " + waitSec + " ثانیه دیگر...");
+          setLog("working", "اختلال موقت دریافت پاسخ — تلاش مجدد (" + attempt + "/" + maxRetries + ") تا " + waitSec + " ثانیه دیگر...");
           await sleep(waitSec * 1000);
           continue;
         }
@@ -619,7 +575,6 @@ Beverly Hills = بورلی هیلز"></textarea>
     const batchSize = parseInt($("batchSize").value, 10) || 20;
     const delaySec = parseFloat($("delaySec").value) || 0;
 
-    // Loop dynamically so even partially salvaged batches get completed automatically
     while (isRunning) {
       const untranslatedIndices = [];
       for (let i = 0; i < subtitles.length; i++) {
