@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Gemini SRT Translator Pro — نسخه ضدخطا</title>
+  <title>Gemini SRT Translator Pro</title>
   <style>
     :root {
       --bg: #0f1117;
@@ -18,24 +18,24 @@
       --danger: #ef4444;
     }
     * { box-sizing: border-box; font-family: Tahoma, 'Segoe UI', sans-serif; }
-    body { margin: 0; padding: 20px; background: var(--bg); color: var(--text); line-height: 1.6; }
+    body { margin: 0; padding: 16px; background: var(--bg); color: var(--text); line-height: 1.6; }
     .container { max-width: 1200px; margin: 0 auto; }
     header {
       display: flex; justify-content: space-between; align-items: center;
-      border-bottom: 1px solid var(--border); padding-bottom: 15px; margin-bottom: 20px;
+      border-bottom: 1px solid var(--border); padding-bottom: 12px; margin-bottom: 16px;
       flex-wrap: wrap; gap: 10px;
     }
-    header h1 { margin: 0; font-size: 1.35rem; color: var(--accent); }
+    header h1 { margin: 0; font-size: 1.3rem; color: var(--accent); }
     .badge {
       background: var(--surface-2); border: 1px solid var(--border);
       padding: 4px 10px; border-radius: 6px; font-size: 0.8rem; color: var(--text-muted);
     }
     .card {
       background: var(--surface); border: 1px solid var(--border);
-      border-radius: 12px; padding: 18px; margin-bottom: 18px;
+      border-radius: 12px; padding: 16px; margin-bottom: 16px;
     }
     .card-title {
-      font-weight: bold; margin-bottom: 14px; display: flex;
+      font-weight: bold; margin-bottom: 12px; display: flex;
       align-items: center; gap: 8px; font-size: 1rem; color: #fff;
     }
     .step-num {
@@ -49,7 +49,7 @@
     label { display: block; font-size: 0.85rem; color: var(--text-muted); margin-bottom: 6px; }
     input, select, textarea {
       width: 100%; background: var(--surface-2); border: 1px solid var(--border);
-      color: var(--text); padding: 10px 12px; border-radius: 8px; font-size: 0.9rem;
+      color: var(--text); padding: 9px 12px; border-radius: 8px; font-size: 0.9rem;
       outline: none; transition: border-color 0.2s;
     }
     input:focus, select:focus, textarea:focus { border-color: var(--accent); }
@@ -61,36 +61,36 @@
     }
     .btn-primary { background: var(--accent); color: #000; }
     .btn-primary:hover { background: var(--accent-hover); }
-    .btn-primary:disabled { opacity: 0.45; cursor: not-allowed; }
+    .btn-primary:disabled { opacity: 0.4; cursor: not-allowed; }
     .btn-secondary { background: var(--surface-2); color: var(--text); border: 1px solid var(--border); }
     .btn-secondary:hover { border-color: var(--text-muted); }
     .btn-danger { background: rgba(239,68,68,0.15); color: var(--danger); border: 1px solid rgba(239,68,68,0.3); }
-    .btn-danger:disabled { opacity: 0.45; cursor: not-allowed; }
+    .btn-danger:disabled { opacity: 0.4; cursor: not-allowed; }
     .btn-success { background: var(--success); color: #000; }
-    .btn-success:disabled { opacity: 0.45; cursor: not-allowed; }
+    .btn-success:disabled { opacity: 0.4; cursor: not-allowed; }
 
     .file-box {
-      border: 2px dashed var(--border); border-radius: 10px; padding: 16px;
+      border: 2px dashed var(--border); border-radius: 10px; padding: 14px;
       background: rgba(255,255,255,0.01); text-align: center;
     }
     .file-box.dragover { border-color: var(--accent); background: rgba(245,158,11,0.08); }
     .status-bar {
       display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center;
       background: var(--surface-2); padding: 12px 16px; border-radius: 10px;
-      gap: 12px; margin-top: 14px; border: 1px solid var(--border);
+      gap: 12px; margin-top: 12px; border: 1px solid var(--border);
     }
     .progress-wrap {
       width: 100%; height: 8px; background: var(--bg); border-radius: 99px;
-      overflow: hidden; margin-top: 10px;
+      overflow: hidden; margin-top: 8px;
     }
     .progress-fill { height: 100%; background: var(--accent); width: 0%; transition: width 0.3s ease; }
-    .log-box { font-size: 0.85rem; color: var(--text-muted); display: flex; align-items: center; gap: 8px; }
-    .dot { width: 9px; height: 9px; border-radius: 50%; background: var(--text-muted); display: inline-block; }
+    .log-box { font-size: 0.88rem; color: var(--text); display: flex; align-items: center; gap: 8px; font-weight: bold; }
+    .dot { width: 10px; height: 10px; border-radius: 50%; background: var(--text-muted); display: inline-block; flex-shrink: 0; }
     .dot.working { background: var(--accent); box-shadow: 0 0 8px var(--accent); }
     .dot.error { background: var(--danger); }
     .dot.done { background: var(--success); }
 
-    table { width: 100%; border-collapse: collapse; margin-top: 12px; font-size: 0.9rem; }
+    table { width: 100%; border-collapse: collapse; margin-top: 10px; font-size: 0.9rem; }
     th {
       text-align: right; padding: 10px; background: var(--surface-2);
       color: var(--text-muted); border-bottom: 1px solid var(--border); position: sticky; top: 0;
@@ -114,11 +114,11 @@
 <div class="container">
   <header>
     <div>
-      <h1>Gemini SRT Translator Pro <span style="font-size:0.8rem; color:var(--text-muted); font-weight:normal;">(نسخه ضدخطا)</span></h1>
+      <h1>Gemini SRT Translator Pro <span style="font-size:0.8rem; color:var(--text-muted); font-weight:normal;">(پشتیبانی UTF-8 / UTF-16 / VTT)</span></h1>
     </div>
     <div style="display:flex; gap:8px; align-items:center;">
       <span class="badge" id="rpmBadge">0 req/min</span>
-      <span class="badge" id="scriptStatus" style="color:var(--success);">اسکریپت فعال</span>
+      <span class="badge" style="color:var(--success);">آماده کار</span>
     </div>
   </header>
 
@@ -198,19 +198,31 @@ Beverly Hills = بورلی هیلز"></textarea>
 
   <!-- Step 2 -->
   <div class="card">
-    <div class="card-title"><span class="step-num">2</span> بارگذاری فایل زیرنویس (.srt) یا جای‌گذاری متن</div>
+    <div class="card-title"><span class="step-num">2</span> بارگذاری فایل زیرنویس (.srt) و اجرای ترجمه</div>
+
+    <div class="status-bar" style="margin-top:0; margin-bottom:14px; border-color:var(--accent);">
+      <div class="log-box">
+        <span class="dot" id="statusDot"></span>
+        <span id="logText">منتظر انتخاب فایل زیرنویس...</span>
+      </div>
+      <div><strong id="statsText" style="color:var(--accent);">0 خط بارگذاری شده</strong></div>
+      <div class="progress-wrap">
+        <div class="progress-fill" id="progressBar"></div>
+      </div>
+    </div>
+
     <div class="grid-2">
       <div>
         <div class="file-box" id="dropzone">
-          <div style="margin-bottom:8px;">📂 انتخاب مستقیم فایل <b>.srt</b> از سیستم:</div>
+          <div style="margin-bottom:8px;">📂 انتخاب فایل <b>.srt</b> (پشتیبانی از UTF-8 و UTF-16):</div>
           <input type="file" id="fileInput" style="background:var(--surface); cursor:pointer;" />
-          <div id="fileLabel" style="font-size:0.82rem; color:var(--accent); margin-top:8px;"></div>
+          <div id="fileLabel" style="font-size:0.84rem; color:var(--success); margin-top:8px; font-weight:bold;"></div>
         </div>
 
         <div style="margin-top:10px;">
-          <label>یا محتوای فایل SRT را اینجا Paste کنید و دکمه «پردازش متن» را بزنید:</label>
+          <label>روش جایگزین: Paste کردن مستقیم متن زیرنویس:</label>
           <div style="display:flex; gap:6px;">
-            <textarea id="rawPasteBox" class="ltr" rows="2" placeholder="1&#10;00:00:01,000 --> 00:00:04,000&#10;Hello world..."></textarea>
+            <textarea id="rawPasteBox" class="ltr" rows="2" placeholder="متن زیرنویس را اینجا Paste کنید..."></textarea>
             <button class="btn btn-secondary" type="button" id="parsePasteBtn">📥 پردازش متن</button>
           </div>
         </div>
@@ -232,17 +244,6 @@ Beverly Hills = بورلی هیلز"></textarea>
           <button class="btn btn-danger" type="button" id="stopBtn" disabled>⏹️ توقف</button>
           <button class="btn btn-success" type="button" id="downloadBtn" disabled>⬇️ دانلود فایل SRT ترجمه‌شده</button>
         </div>
-      </div>
-    </div>
-
-    <div class="status-bar">
-      <div><strong id="statsText">آماده بارگذاری فایل زیرنویس</strong></div>
-      <div class="log-box">
-        <span class="dot" id="statusDot"></span>
-        <span id="logText">منتظر انتخاب فایل...</span>
-      </div>
-      <div class="progress-wrap">
-        <div class="progress-fill" id="progressBar"></div>
       </div>
     </div>
   </div>
@@ -339,85 +340,126 @@ Beverly Hills = بورلی هیلز"></textarea>
     setLog("", "حافظه فایل پاک شد.");
   }
 
-  function parseSRT(rawText) {
-    if (!rawText) return [];
-    const clean = rawText.replace(/^\uFEFF/, "").replace(/\r\n/g, "\n").replace(/\r/g, "\n");
-    const lines = clean.split("\n");
-    const parsed = [];
-    let i = 0;
-
-    while (i < lines.length) {
-      const line = lines[i].trim();
-      if (!line) {
-        i++;
-        continue;
+  // Decode ArrayBuffer supporting UTF-8, UTF-16LE, UTF-16BE
+  function decodeSubtitleBuffer(buffer) {
+    const bytes = new Uint8Array(buffer);
+    if (bytes.length >= 2) {
+      if (bytes[0] === 0xFF && bytes[1] === 0xFE) {
+        return new TextDecoder("utf-16le").decode(bytes);
       }
-
-      if (/^\d+$/.test(line) && i + 1 < lines.length && lines[i + 1].indexOf("-->") !== -1) {
-        const index = line;
-        const time = lines[i + 1].trim();
-        i += 2;
-        const textLines = [];
-        while (i < lines.length && lines[i].trim() !== "") {
-          if (/^\d+$/.test(lines[i].trim()) && i + 1 < lines.length && lines[i + 1].indexOf("-->") !== -1) {
-            break;
-          }
-          textLines.push(lines[i]);
-          i++;
-        }
-        parsed.push({ index: index, time: time, orig: textLines.join("\n").trim(), trans: "" });
-      } else if (line.indexOf("-->") !== -1) {
-        const index = String(parsed.length + 1);
-        const time = line;
-        i++;
-        const textLines = [];
-        while (i < lines.length && lines[i].trim() !== "") {
-          textLines.push(lines[i]);
-          i++;
-        }
-        parsed.push({ index: index, time: time, orig: textLines.join("\n").trim(), trans: "" });
-      } else {
-        i++;
+      if (bytes[0] === 0xFE && bytes[1] === 0xFF) {
+        return new TextDecoder("utf-16be").decode(bytes);
       }
     }
-    return parsed;
+    // Check if there are null bytes indicating UTF-16 without BOM
+    let nullCount = 0;
+    const sampleLen = Math.min(bytes.length, 200);
+    for (let i = 0; i < sampleLen; i++) {
+      if (bytes[i] === 0) nullCount++;
+    }
+    if (nullCount > sampleLen * 0.2) {
+      return new TextDecoder("utf-16le").decode(bytes);
+    }
+    return new TextDecoder("utf-8").decode(bytes);
+  }
+
+  // Universal SRT / VTT Parser
+  function parseSRT(rawText) {
+    if (!rawText) return [];
+    const clean = rawText
+      .replace(/^\uFEFF/, "")
+      .replace(/\u0000/g, "")
+      .replace(/\r\n/g, "\n")
+      .replace(/\r/g, "\n");
+
+    const lines = clean.split("\n");
+    const parsed = [];
+    let currentBlock = null;
+
+    // Match any timestamp line like 00:00:01,000 --> 00:00:04,000 or 00:01.000 --> 00:04.000
+    const timeRegex = /(\d{1,2}:)?\d{2}:\d{2}[,.]\d{3}\s*-->\s*(\d{1,2}:)?\d{2}:\d{2}[,.]\d{3}/;
+
+    for (let i = 0; i < lines.length; i++) {
+      const line = lines[i].trim();
+
+      if (timeRegex.test(line)) {
+        // Save previous block if exists
+        if (currentBlock) {
+          // If the last line of previous block was actually the index number of this new block, remove it
+          if (currentBlock.textLines.length > 0 && /^\d+$/.test(currentBlock.textLines[currentBlock.textLines.length - 1].trim())) {
+            currentBlock.textLines.pop();
+          }
+          parsed.push({
+            index: currentBlock.index,
+            time: currentBlock.time,
+            orig: currentBlock.textLines.join("\n").trim(),
+            trans: ""
+          });
+        }
+
+        // Determine index from previous line if it's purely digits
+        let idxStr = String(parsed.length + 1);
+        if (i > 0 && /^\d+$/.test(lines[i - 1].trim())) {
+          idxStr = lines[i - 1].trim();
+        }
+
+        currentBlock = {
+          index: idxStr,
+          time: line,
+          textLines: []
+        };
+      } else if (currentBlock) {
+        if (line !== "") {
+          currentBlock.textLines.push(lines[i].trim());
+        }
+      }
+    }
+
+    if (currentBlock) {
+      parsed.push({
+        index: currentBlock.index,
+        time: currentBlock.time,
+        orig: currentBlock.textLines.join("\n").trim(),
+        trans: ""
+      });
+    }
+
+    return parsed.filter(item => item.orig.length > 0);
   }
 
   function loadRawTextContent(content, sourceName) {
     subtitles = parseSRT(content);
     if (subtitles.length === 0) {
-      setLog("error", "متن خوانده شد (" + content.length + " کاراکتر) ولی فرمت SRT معتبر در آن پیدا نشد.");
+      $("fileLabel").style.color = "var(--danger)";
+      $("fileLabel").textContent = "خطا: فرمت تایم‌کد زیرنویس در فایل پیدا نشد!";
+      setLog("error", "فایل خوانده شد (" + content.length + " کاراکتر) اما تایم‌کد SRT معتبر نداشت.");
       updateUIState();
       renderTable();
       return;
     }
+    $("fileLabel").style.color = "var(--success)";
+    $("fileLabel").textContent = "✅ " + sourceName + " (" + subtitles.length + " خط آماده ترجمه)";
     saveProgress();
     updateUIState();
     renderTable();
-    setLog("done", "✅ " + subtitles.length + " بلاک زیرنویس از «" + sourceName + "» بارگذاری شد.");
+    setLog("done", "✅ " + subtitles.length + " بلاک زیرنویس بارگذاری شد. دکمه «شروع / ادامه ترجمه» را بزنید.");
   }
 
   async function handleFile(file) {
     if (!file) return;
     currentFileName = file.name.replace(/\.srt$/i, "") + ".fa.srt";
-    $("fileLabel").textContent = "فایل: " + file.name + " (" + Math.round(file.size / 1024) + " KB)";
+    $("fileLabel").style.color = "var(--accent)";
+    $("fileLabel").textContent = "⏳ در حال پردازش " + file.name + " ...";
     setLog("working", "در حال خواندن فایل " + file.name + " ...");
 
     try {
-      let text = "";
-      if (typeof file.text === "function") {
-        text = await file.text();
-      } else {
-        text = await new Promise((resolve, reject) => {
-          const r = new FileReader();
-          r.onload = (ev) => resolve(ev.target.result);
-          r.onerror = () => reject(new Error("FileReader failed"));
-          r.readAsText(file, "UTF-8");
-        });
-      }
+      const buffer = await file.arrayBuffer();
+      const text = decodeSubtitleBuffer(buffer);
       loadRawTextContent(text, file.name);
     } catch (err) {
-      setLog("error", "مرورگر اجازه خواندن مستقیم فایل را نداد: " + err.message + " — متن فایل را در کادر پایین Paste کنید.");
+      $("fileLabel").style.color = "var(--danger)";
+      $("fileLabel").textContent = "خطا در خواندن فایل: " + err.message;
+      setLog("error", "خطا در خواندن فایل: " + err.message);
     }
   }
 
@@ -429,7 +471,7 @@ Beverly Hills = بورلی هیلز"></textarea>
 
     $("statsText").textContent = total > 0
       ? translatedCount + " از " + total + " خط ترجمه شده (" + totalBatches + " بسته)"
-      : "آماده بارگذاری فایل زیرنویس";
+      : "0 خط بارگذاری شده";
 
     const pct = total > 0 ? Math.round((translatedCount / total) * 100) : 0;
     $("progressBar").style.width = pct + "%";
@@ -713,7 +755,6 @@ Beverly Hills = بورلی هیلز"></textarea>
     URL.revokeObjectURL(url);
   }
 
-  // Event Listeners
   $("fileInput").addEventListener("change", (e) => {
     if (e.target.files && e.target.files[0]) handleFile(e.target.files[0]);
   });
@@ -765,7 +806,6 @@ Beverly Hills = بورلی هیلز"></textarea>
     }
   });
 
-  // Load saved state
   try {
     if (localStorage.getItem("gem_api_key")) $("apiKey").value = localStorage.getItem("gem_api_key");
     if (localStorage.getItem("gem_model")) {
@@ -776,4 +816,26 @@ Beverly Hills = بورلی هیلز"></textarea>
       }
     }
     if (localStorage.getItem("gem_lang")) $("targetLang").value = localStorage.getItem("gem_lang");
-    if (localStorage.getItem("gem_prompt")) $("systemPrompt").value = localStorage.getItem("
+    if (localStorage.getItem("gem_prompt")) $("systemPrompt").value = localStorage.getItem("gem_prompt");
+    if (localStorage.getItem("gem_glossary")) $("glossary").value = localStorage.getItem("gem_glossary");
+    if (localStorage.getItem("gem_batch")) $("batchSize").value = localStorage.getItem("gem_batch");
+
+    const savedSubs = localStorage.getItem("gem_saved_subs");
+    const savedName = localStorage.getItem("gem_saved_filename");
+    if (savedSubs) {
+      subtitles = JSON.parse(savedSubs);
+      if (savedName) currentFileName = savedName;
+      if (subtitles.length > 0) {
+        $("fileLabel").textContent = "✅ بازیابی‌شده: " + currentFileName + " (" + subtitles.length + " خط)";
+        updateUIState();
+        renderTable();
+        setLog("done", "جلسه قبلی بازیابی شد.");
+      }
+    }
+  } catch (e) {}
+
+  setInterval(updateRPM, 2000);
+})();
+</script>
+</body>
+</html>
