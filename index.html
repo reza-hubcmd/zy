@@ -1,0 +1,779 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Gemini SRT Translator Pro — نسخه ضدخطا</title>
+  <style>
+    :root {
+      --bg: #0f1117;
+      --surface: #181b23;
+      --surface-2: #222632;
+      --border: #2e3444;
+      --text: #e6e8ef;
+      --text-muted: #949ba8;
+      --accent: #f59e0b;
+      --accent-hover: #d97706;
+      --success: #10b981;
+      --danger: #ef4444;
+    }
+    * { box-sizing: border-box; font-family: Tahoma, 'Segoe UI', sans-serif; }
+    body { margin: 0; padding: 20px; background: var(--bg); color: var(--text); line-height: 1.6; }
+    .container { max-width: 1200px; margin: 0 auto; }
+    header {
+      display: flex; justify-content: space-between; align-items: center;
+      border-bottom: 1px solid var(--border); padding-bottom: 15px; margin-bottom: 20px;
+      flex-wrap: wrap; gap: 10px;
+    }
+    header h1 { margin: 0; font-size: 1.35rem; color: var(--accent); }
+    .badge {
+      background: var(--surface-2); border: 1px solid var(--border);
+      padding: 4px 10px; border-radius: 6px; font-size: 0.8rem; color: var(--text-muted);
+    }
+    .card {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 12px; padding: 18px; margin-bottom: 18px;
+    }
+    .card-title {
+      font-weight: bold; margin-bottom: 14px; display: flex;
+      align-items: center; gap: 8px; font-size: 1rem; color: #fff;
+    }
+    .step-num {
+      background: var(--accent); color: #000; width: 24px; height: 24px;
+      border-radius: 50%; display: inline-flex; align-items: center;
+      justify-content: center; font-size: 0.85rem; font-weight: bold;
+    }
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+    .grid-3 { display: grid; grid-template-columns: 1.8fr 1.6fr 1fr; gap: 14px; }
+    @media (max-width: 900px) { .grid-2, .grid-3 { grid-template-columns: 1fr; } }
+    label { display: block; font-size: 0.85rem; color: var(--text-muted); margin-bottom: 6px; }
+    input, select, textarea {
+      width: 100%; background: var(--surface-2); border: 1px solid var(--border);
+      color: var(--text); padding: 10px 12px; border-radius: 8px; font-size: 0.9rem;
+      outline: none; transition: border-color 0.2s;
+    }
+    input:focus, select:focus, textarea:focus { border-color: var(--accent); }
+    .ltr { direction: ltr; text-align: left; }
+    .btn {
+      padding: 10px 16px; border-radius: 8px; border: none; cursor: pointer;
+      font-weight: bold; font-size: 0.9rem; display: inline-flex;
+      align-items: center; gap: 6px; transition: 0.2s; white-space: nowrap;
+    }
+    .btn-primary { background: var(--accent); color: #000; }
+    .btn-primary:hover { background: var(--accent-hover); }
+    .btn-primary:disabled { opacity: 0.45; cursor: not-allowed; }
+    .btn-secondary { background: var(--surface-2); color: var(--text); border: 1px solid var(--border); }
+    .btn-secondary:hover { border-color: var(--text-muted); }
+    .btn-danger { background: rgba(239,68,68,0.15); color: var(--danger); border: 1px solid rgba(239,68,68,0.3); }
+    .btn-danger:disabled { opacity: 0.45; cursor: not-allowed; }
+    .btn-success { background: var(--success); color: #000; }
+    .btn-success:disabled { opacity: 0.45; cursor: not-allowed; }
+
+    .file-box {
+      border: 2px dashed var(--border); border-radius: 10px; padding: 16px;
+      background: rgba(255,255,255,0.01); text-align: center;
+    }
+    .file-box.dragover { border-color: var(--accent); background: rgba(245,158,11,0.08); }
+    .status-bar {
+      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center;
+      background: var(--surface-2); padding: 12px 16px; border-radius: 10px;
+      gap: 12px; margin-top: 14px; border: 1px solid var(--border);
+    }
+    .progress-wrap {
+      width: 100%; height: 8px; background: var(--bg); border-radius: 99px;
+      overflow: hidden; margin-top: 10px;
+    }
+    .progress-fill { height: 100%; background: var(--accent); width: 0%; transition: width 0.3s ease; }
+    .log-box { font-size: 0.85rem; color: var(--text-muted); display: flex; align-items: center; gap: 8px; }
+    .dot { width: 9px; height: 9px; border-radius: 50%; background: var(--text-muted); display: inline-block; }
+    .dot.working { background: var(--accent); box-shadow: 0 0 8px var(--accent); }
+    .dot.error { background: var(--danger); }
+    .dot.done { background: var(--success); }
+
+    table { width: 100%; border-collapse: collapse; margin-top: 12px; font-size: 0.9rem; }
+    th {
+      text-align: right; padding: 10px; background: var(--surface-2);
+      color: var(--text-muted); border-bottom: 1px solid var(--border); position: sticky; top: 0;
+    }
+    td { padding: 10px; border-bottom: 1px solid var(--border); vertical-align: top; }
+    .table-wrap { max-height: 550px; overflow-y: auto; border: 1px solid var(--border); border-radius: 8px; }
+    .orig-cell { direction: ltr; text-align: left; color: #cbd5e1; width: 42%; white-space: pre-wrap; }
+    .trans-cell { width: 45%; }
+    .trans-cell textarea { min-height: 54px; resize: vertical; line-height: 1.5; background: #14171f; }
+    .time-cell { width: 13%; font-size: 0.78rem; color: var(--text-muted); direction: ltr; text-align: left; }
+    .row-actions { display: flex; gap: 5px; margin-top: 5px; }
+    .mini-btn {
+      font-size: 0.75rem; padding: 3px 8px; border-radius: 5px;
+      background: var(--surface-2); color: var(--text-muted); border: 1px solid var(--border); cursor: pointer;
+    }
+    .mini-btn:hover { color: #fff; border-color: var(--accent); }
+    details summary { cursor: pointer; color: var(--accent); font-size: 0.88rem; margin-top: 10px; user-select: none; }
+  </style>
+</head>
+<body>
+<div class="container">
+  <header>
+    <div>
+      <h1>Gemini SRT Translator Pro <span style="font-size:0.8rem; color:var(--text-muted); font-weight:normal;">(نسخه ضدخطا)</span></h1>
+    </div>
+    <div style="display:flex; gap:8px; align-items:center;">
+      <span class="badge" id="rpmBadge">0 req/min</span>
+      <span class="badge" id="scriptStatus" style="color:var(--success);">اسکریپت فعال</span>
+    </div>
+  </header>
+
+  <!-- Step 1 -->
+  <div class="card">
+    <div class="card-title"><span class="step-num">1</span> تنظیمات API و انتخاب مدل Gemini</div>
+    <div class="grid-3">
+      <div>
+        <label>کلید API از Google AI Studio</label>
+        <div style="display:flex; gap:6px;">
+          <input type="password" id="apiKey" class="ltr" placeholder="AIzaSy..." />
+          <button class="btn btn-secondary" type="button" id="toggleKeyBtn">👁️</button>
+          <button class="btn btn-secondary" type="button" id="fetchModelsBtn">🔍 مدل‌ها</button>
+        </div>
+      </div>
+      <div>
+        <label>انتخاب مدل یا تایپ دستی Model ID</label>
+        <div style="display:flex; gap:6px;">
+          <select id="modelSelect" class="ltr" style="width:55%;">
+            <optgroup label="Gemini 4 Series">
+              <option value="gemini-4-hydrogen" selected>Gemini 4 Hydrogen</option>
+              <option value="gemini-4-neon">Gemini 4 Neon</option>
+              <option value="gemini-4-carbon">Gemini 4 Carbon</option>
+              <option value="gemini-4-argon">Gemini 4 Argon</option>
+            </optgroup>
+            <optgroup label="Gemini 3.x Series">
+              <option value="gemini-3.8-flash">Gemini 3.8 Flash</option>
+              <option value="gemini-3.7-flash">Gemini 3.7 Flash</option>
+              <option value="gemini-3.6-flash">Gemini 3.6 Flash</option>
+              <option value="gemini-3.5-flash">Gemini 3.5 Flash</option>
+              <option value="gemini-3.5-flash-lite">Gemini 3.5 Flash-Lite</option>
+              <option value="gemini-3.1-pro-preview">Gemini 3.1 Pro (Preview)</option>
+              <option value="gemini-3.1-flash-lite">Gemini 3.1 Flash-Lite</option>
+              <option value="gemini-3-flash-preview">Gemini 3 Flash (Preview)</option>
+            </optgroup>
+            <optgroup label="Gemini 2.5 Series">
+              <option value="gemini-2.5-pro">Gemini 2.5 Pro</option>
+              <option value="gemini-2.5-flash">Gemini 2.5 Flash</option>
+              <option value="gemini-2.5-flash-lite">Gemini 2.5 Flash-Lite</option>
+            </optgroup>
+          </select>
+          <input type="text" id="modelId" class="ltr" value="gemini-4-hydrogen" placeholder="Model ID..." style="width:45%;" />
+        </div>
+      </div>
+      <div>
+        <label>زبان مقصد</label>
+        <input type="text" id="targetLang" value="Persian (فارسی محاوره‌ای و طبیعی)" />
+      </div>
+    </div>
+
+    <details>
+      <summary>⚙️ تنظیمات پیشرفته پرامپت، واژه‌نامه (Glossary) و حافظه</summary>
+      <div class="grid-2" style="margin-top:12px;">
+        <div>
+          <label>دستورالعمل سیستم (System Prompt)</label>
+          <textarea id="systemPrompt" rows="5">تو یک مترجم حرفه‌ای فیلم و سریال هستی. زیرنویس‌ها را به فارسی روان، طبیعی و محاوره‌ای (متناسب با لحن شخصیت‌ها) ترجمه کن.
+قوانین:
+1. از ترجمه تحت‌اللفظی و ماشینی پرهیز کن و اصطلاحات عامیانه را به معادل طبیعی فارسی برگردان.
+2. تگ‌های قالب‌بندی مثل <i> یا </i> را حفظ کن.
+3. خطوط کوتاه و خوش‌خوان باشند و ساختار JSON خروجی دقیقاً مطابق ورودی حفظ شود.</textarea>
+        </div>
+        <div>
+          <label>واژه‌نامه اختصاصی / نام شخصیت‌ها (اختیاری)</label>
+          <textarea id="glossary" rows="5" placeholder="مثال:
+Brandon = برندون
+Brenda = برندا
+Dylan = دیلن
+Beverly Hills = بورلی هیلز"></textarea>
+        </div>
+      </div>
+      <div style="margin-top:10px; display:flex; gap:10px; flex-wrap:wrap;">
+        <button class="btn btn-secondary" type="button" id="saveSettingsBtn">💾 ذخیره تنظیمات در مرورگر</button>
+        <button class="btn btn-danger" type="button" id="clearSessionBtn">🗑️ پاک کردن حافظه فایل فعلی</button>
+      </div>
+    </details>
+  </div>
+
+  <!-- Step 2 -->
+  <div class="card">
+    <div class="card-title"><span class="step-num">2</span> بارگذاری فایل زیرنویس (.srt) یا جای‌گذاری متن</div>
+    <div class="grid-2">
+      <div>
+        <div class="file-box" id="dropzone">
+          <div style="margin-bottom:8px;">📂 انتخاب مستقیم فایل <b>.srt</b> از سیستم:</div>
+          <input type="file" id="fileInput" style="background:var(--surface); cursor:pointer;" />
+          <div id="fileLabel" style="font-size:0.82rem; color:var(--accent); margin-top:8px;"></div>
+        </div>
+
+        <div style="margin-top:10px;">
+          <label>یا محتوای فایل SRT را اینجا Paste کنید و دکمه «پردازش متن» را بزنید:</label>
+          <div style="display:flex; gap:6px;">
+            <textarea id="rawPasteBox" class="ltr" rows="2" placeholder="1&#10;00:00:01,000 --> 00:00:04,000&#10;Hello world..."></textarea>
+            <button class="btn btn-secondary" type="button" id="parsePasteBtn">📥 پردازش متن</button>
+          </div>
+        </div>
+      </div>
+
+      <div style="display:flex; flex-direction:column; justify-content:space-between; gap:10px;">
+        <div class="grid-2">
+          <div>
+            <label>تعداد خط در هر بسته (Blocks / Batch)</label>
+            <input type="number" id="batchSize" value="25" min="5" max="100" />
+          </div>
+          <div>
+            <label>مکث بین بسته‌ها (ثانیه)</label>
+            <input type="number" id="delaySec" value="2" min="0" max="30" />
+          </div>
+        </div>
+        <div style="display:flex; gap:10px; flex-wrap:wrap;">
+          <button class="btn btn-primary" type="button" id="startBtn" disabled>▶️ شروع / ادامه ترجمه</button>
+          <button class="btn btn-danger" type="button" id="stopBtn" disabled>⏹️ توقف</button>
+          <button class="btn btn-success" type="button" id="downloadBtn" disabled>⬇️ دانلود فایل SRT ترجمه‌شده</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="status-bar">
+      <div><strong id="statsText">آماده بارگذاری فایل زیرنویس</strong></div>
+      <div class="log-box">
+        <span class="dot" id="statusDot"></span>
+        <span id="logText">منتظر انتخاب فایل...</span>
+      </div>
+      <div class="progress-wrap">
+        <div class="progress-fill" id="progressBar"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Step 3 -->
+  <div class="card">
+    <div class="card-title" style="justify-content:space-between;">
+      <div><span class="step-num">3</span> بررسی، ویرایش و بازترجمه خطوط</div>
+      <div>
+        <select id="filterMode" style="padding:5px 10px; width:auto;">
+          <option value="all">نمایش همه خطوط</option>
+          <option value="untranslated">فقط ترجمه‌نشده‌ها</option>
+          <option value="translated">فقط ترجمه‌شده‌ها</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th># / زمان‌بندی</th>
+            <th style="text-align:left;">متن اصلی (Original)</th>
+            <th>ترجمه فارسی (قابل ویرایش)</th>
+          </tr>
+        </thead>
+        <tbody id="subtitleTableBody">
+          <tr><td colspan="3" style="text-align:center; color:var(--text-muted); padding:30px;">هنوز فایلی بارگذاری نشده است.</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<script>
+(function() {
+  let subtitles = [];
+  let currentFileName = "translated.srt";
+  let isRunning = false;
+  let abortController = null;
+  let requestTimestamps = [];
+
+  const $ = (id) => document.getElementById(id);
+
+  function setLog(state, msg) {
+    const dot = $("statusDot");
+    dot.className = "dot " + (state || "");
+    $("logText").textContent = msg;
+  }
+
+  function updateRPM() {
+    const now = Date.now();
+    requestTimestamps = requestTimestamps.filter(t => now - t < 60000);
+    $("rpmBadge").textContent = requestTimestamps.length + " req/min";
+  }
+
+  function escapeHtml(str) {
+    return String(str || "")
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;");
+  }
+
+  function saveSettings() {
+    try {
+      localStorage.setItem("gem_api_key", $("apiKey").value.trim());
+      localStorage.setItem("gem_model", $("modelId").value.trim());
+      localStorage.setItem("gem_lang", $("targetLang").value.trim());
+      localStorage.setItem("gem_prompt", $("systemPrompt").value);
+      localStorage.setItem("gem_glossary", $("glossary").value);
+      localStorage.setItem("gem_batch", $("batchSize").value);
+      setLog("done", "تنظیمات با موفقیت ذخیره شد.");
+    } catch (e) {}
+  }
+
+  function saveProgress() {
+    try {
+      localStorage.setItem("gem_saved_subs", JSON.stringify(subtitles));
+      localStorage.setItem("gem_saved_filename", currentFileName);
+    } catch (e) {}
+  }
+
+  function clearSavedSession() {
+    try {
+      localStorage.removeItem("gem_saved_subs");
+      localStorage.removeItem("gem_saved_filename");
+    } catch (e) {}
+    subtitles = [];
+    $("fileInput").value = "";
+    $("rawPasteBox").value = "";
+    $("fileLabel").textContent = "";
+    updateUIState();
+    renderTable();
+    setLog("", "حافظه فایل پاک شد.");
+  }
+
+  function parseSRT(rawText) {
+    if (!rawText) return [];
+    const clean = rawText.replace(/^\uFEFF/, "").replace(/\r\n/g, "\n").replace(/\r/g, "\n");
+    const lines = clean.split("\n");
+    const parsed = [];
+    let i = 0;
+
+    while (i < lines.length) {
+      const line = lines[i].trim();
+      if (!line) {
+        i++;
+        continue;
+      }
+
+      if (/^\d+$/.test(line) && i + 1 < lines.length && lines[i + 1].indexOf("-->") !== -1) {
+        const index = line;
+        const time = lines[i + 1].trim();
+        i += 2;
+        const textLines = [];
+        while (i < lines.length && lines[i].trim() !== "") {
+          if (/^\d+$/.test(lines[i].trim()) && i + 1 < lines.length && lines[i + 1].indexOf("-->") !== -1) {
+            break;
+          }
+          textLines.push(lines[i]);
+          i++;
+        }
+        parsed.push({ index: index, time: time, orig: textLines.join("\n").trim(), trans: "" });
+      } else if (line.indexOf("-->") !== -1) {
+        const index = String(parsed.length + 1);
+        const time = line;
+        i++;
+        const textLines = [];
+        while (i < lines.length && lines[i].trim() !== "") {
+          textLines.push(lines[i]);
+          i++;
+        }
+        parsed.push({ index: index, time: time, orig: textLines.join("\n").trim(), trans: "" });
+      } else {
+        i++;
+      }
+    }
+    return parsed;
+  }
+
+  function loadRawTextContent(content, sourceName) {
+    subtitles = parseSRT(content);
+    if (subtitles.length === 0) {
+      setLog("error", "متن خوانده شد (" + content.length + " کاراکتر) ولی فرمت SRT معتبر در آن پیدا نشد.");
+      updateUIState();
+      renderTable();
+      return;
+    }
+    saveProgress();
+    updateUIState();
+    renderTable();
+    setLog("done", "✅ " + subtitles.length + " بلاک زیرنویس از «" + sourceName + "» بارگذاری شد.");
+  }
+
+  async function handleFile(file) {
+    if (!file) return;
+    currentFileName = file.name.replace(/\.srt$/i, "") + ".fa.srt";
+    $("fileLabel").textContent = "فایل: " + file.name + " (" + Math.round(file.size / 1024) + " KB)";
+    setLog("working", "در حال خواندن فایل " + file.name + " ...");
+
+    try {
+      let text = "";
+      if (typeof file.text === "function") {
+        text = await file.text();
+      } else {
+        text = await new Promise((resolve, reject) => {
+          const r = new FileReader();
+          r.onload = (ev) => resolve(ev.target.result);
+          r.onerror = () => reject(new Error("FileReader failed"));
+          r.readAsText(file, "UTF-8");
+        });
+      }
+      loadRawTextContent(text, file.name);
+    } catch (err) {
+      setLog("error", "مرورگر اجازه خواندن مستقیم فایل را نداد: " + err.message + " — متن فایل را در کادر پایین Paste کنید.");
+    }
+  }
+
+  function updateUIState() {
+    const total = subtitles.length;
+    const translatedCount = subtitles.filter(s => s.trans && s.trans.trim() !== "").length;
+    const batchSize = parseInt($("batchSize").value, 10) || 25;
+    const totalBatches = total > 0 ? Math.ceil(total / batchSize) : 0;
+
+    $("statsText").textContent = total > 0
+      ? translatedCount + " از " + total + " خط ترجمه شده (" + totalBatches + " بسته)"
+      : "آماده بارگذاری فایل زیرنویس";
+
+    const pct = total > 0 ? Math.round((translatedCount / total) * 100) : 0;
+    $("progressBar").style.width = pct + "%";
+
+    $("startBtn").disabled = (total === 0 || isRunning);
+    $("stopBtn").disabled = !isRunning;
+    $("downloadBtn").disabled = (translatedCount === 0);
+  }
+
+  function renderTable() {
+    const tbody = $("subtitleTableBody");
+    const filter = $("filterMode").value;
+    if (subtitles.length === 0) {
+      tbody.innerHTML = '<tr><td colspan="3" style="text-align:center; color:var(--text-muted); padding:30px;">هنوز فایلی بارگذاری نشده است.</td></tr>';
+      return;
+    }
+
+    const rows = [];
+    for (let idx = 0; idx < subtitles.length; idx++) {
+      const item = subtitles[idx];
+      const hasTrans = item.trans && item.trans.trim() !== "";
+      if (filter === "untranslated" && hasTrans) continue;
+      if (filter === "translated" && !hasTrans) continue;
+
+      rows.push(
+        '<tr id="row-' + idx + '">' +
+          '<td class="time-cell"><strong style="color:#fff;">#' + escapeHtml(item.index) + '</strong><br/>' + escapeHtml(item.time).replace(" --&gt; ", "<br/>") + '</td>' +
+          '<td class="orig-cell">' + escapeHtml(item.orig) + '</td>' +
+          '<td class="trans-cell">' +
+            '<textarea data-idx="' + idx + '" placeholder="در انتظار ترجمه...">' + escapeHtml(item.trans) + '</textarea>' +
+            '<div class="row-actions"><button type="button" class="mini-btn retry-single-btn" data-idx="' + idx + '">🔄 ترجمه مجدد این خط</button></div>' +
+          '</td>' +
+        '</tr>'
+      );
+    }
+    tbody.innerHTML = rows.join("");
+  }
+
+  const sleep = (ms) => new Promise(res => setTimeout(res, ms));
+
+  async function callGeminiWithRetry(items, contextLines, signal, maxRetries = 6) {
+    const apiKey = $("apiKey").value.trim();
+    const model = $("modelId").value.trim() || "gemini-4-hydrogen";
+    const targetLang = $("targetLang").value.trim();
+    const sysPrompt = $("systemPrompt").value.trim();
+    const glossary = $("glossary").value.trim();
+
+    let fullInstruction = sysPrompt + "\nTarget Language: " + targetLang + "\nReturn ONLY a JSON array matching the input IDs.";
+    if (glossary) {
+      fullInstruction += "\n\nGlossary / Fixed Terms:\n" + glossary;
+    }
+
+    let userContent = "";
+    if (contextLines.length > 0) {
+      userContent += "Previous context (for tone & continuity only, DO NOT include in output):\n" + contextLines.join("\n") + "\n\n";
+    }
+    userContent += "Translate the following subtitle items:\n" + JSON.stringify(items);
+
+    const url = "https://generativelanguage.googleapis.com/v1beta/models/" + encodeURIComponent(model) + ":generateContent?key=" + encodeURIComponent(apiKey);
+
+    const body = {
+      systemInstruction: { parts: [{ text: fullInstruction }] },
+      contents: [{ role: "user", parts: [{ text: userContent }] }],
+      generationConfig: {
+        temperature: 0.3,
+        responseMimeType: "application/json",
+        responseSchema: {
+          type: "ARRAY",
+          items: {
+            type: "OBJECT",
+            properties: {
+              id: { type: "INTEGER" },
+              translation: { type: "STRING" }
+            },
+            required: ["id", "translation"]
+          }
+        }
+      }
+    };
+
+    for (let attempt = 1; attempt <= maxRetries; attempt++) {
+      if (signal && signal.aborted) throw new DOMException("Aborted", "AbortError");
+
+      requestTimestamps.push(Date.now());
+      updateRPM();
+
+      const response = await fetch(url, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(body),
+        signal: signal
+      });
+
+      if (response.ok) {
+        const data = await response.json();
+        const text = data && data.candidates && data.candidates[0] && data.candidates[0].content && data.candidates[0].content.parts && data.candidates[0].content.parts[0] && data.candidates[0].content.parts[0].text;
+        if (!text) throw new Error("پاسخ خالی از مدل دریافت شد.");
+        return JSON.parse(text);
+      }
+
+      if (response.status === 503 || response.status === 429 || response.status === 500) {
+        if (attempt === maxRetries) {
+          throw new Error("سرور گوگل پس از " + maxRetries + " تلاش مجدد همچنان شلوغ است (کد " + response.status + ").");
+        }
+        const waitSec = Math.min(30, Math.pow(2, attempt) + 2);
+        setLog("working", "سرور گوگل شلوغ است (خطای " + response.status + ") — تلاش مجدد (" + attempt + "/" + maxRetries + ") تا " + waitSec + " ثانیه دیگر...");
+        await sleep(waitSec * 1000);
+        continue;
+      }
+
+      const errData = await response.json().catch(() => ({}));
+      throw new Error((errData && errData.error && errData.error.message) || ("HTTP Error " + response.status));
+    }
+  }
+
+  async function startTranslation() {
+    const apiKey = $("apiKey").value.trim();
+    if (!apiKey) {
+      alert("لطفاً ابتدا کلید Google AI Studio API را وارد کنید.");
+      return;
+    }
+    saveSettings();
+
+    isRunning = true;
+    abortController = new AbortController();
+    updateUIState();
+
+    const batchSize = parseInt($("batchSize").value, 10) || 25;
+    const delaySec = parseFloat($("delaySec").value) || 0;
+
+    const untranslatedIndices = [];
+    for (let i = 0; i < subtitles.length; i++) {
+      if (!subtitles[i].trans || subtitles[i].trans.trim() === "") {
+        untranslatedIndices.push(i);
+      }
+    }
+
+    if (untranslatedIndices.length === 0) {
+      setLog("done", "تمام خطوط قبلاً ترجمه شده‌اند!");
+      isRunning = false;
+      updateUIState();
+      return;
+    }
+
+    const batches = [];
+    for (let i = 0; i < untranslatedIndices.length; i += batchSize) {
+      batches.push(untranslatedIndices.slice(i, i + batchSize));
+    }
+
+    for (let b = 0; b < batches.length; b++) {
+      if (!isRunning) break;
+      const batchIndices = batches[b];
+      const firstIdx = batchIndices[0];
+
+      const contextLines = [];
+      for (let c = Math.max(0, firstIdx - 3); c < firstIdx; c++) {
+        if (subtitles[c].trans) {
+          contextLines.push("Orig: " + subtitles[c].orig + " -> Trans: " + subtitles[c].trans);
+        }
+      }
+
+      const payloadItems = batchIndices.map(idx => ({ id: idx, text: subtitles[idx].orig }));
+
+      setLog("working", "در حال ترجمه بسته " + (b + 1) + " از " + batches.length + " (خطوط #" + subtitles[batchIndices[0]].index + " تا #" + subtitles[batchIndices[batchIndices.length - 1]].index + ")...");
+
+      try {
+        const results = await callGeminiWithRetry(payloadItems, contextLines, abortController.signal);
+        for (const resItem of results) {
+          if (subtitles[resItem.id] !== undefined) {
+            subtitles[resItem.id].trans = resItem.translation.trim();
+            const rowTa = document.querySelector("#row-" + resItem.id + " textarea");
+            if (rowTa) rowTa.value = subtitles[resItem.id].trans;
+          }
+        }
+        saveProgress();
+        updateUIState();
+
+        if (b < batches.length - 1 && isRunning && delaySec > 0) {
+          await sleep(delaySec * 1000);
+        }
+      } catch (err) {
+        if (err.name === "AbortError") {
+          setLog("", "ترجمه توسط کاربر متوقف شد.");
+        } else {
+          setLog("error", "خطا: " + err.message);
+        }
+        break;
+      }
+    }
+
+    isRunning = false;
+    updateUIState();
+    const remaining = subtitles.filter(s => !s.trans || s.trans.trim() === "").length;
+    if (remaining === 0) {
+      setLog("done", "✅ ترجمه کل فایل با موفقیت به پایان رسید!");
+    }
+  }
+
+  async function retrySingleBlock(idx) {
+    const apiKey = $("apiKey").value.trim();
+    if (!apiKey) return alert("کلید API وارد نشده است.");
+
+    const contextLines = [];
+    for (let c = Math.max(0, idx - 2); c < idx; c++) {
+      if (subtitles[c].trans) contextLines.push("Orig: " + subtitles[c].orig + " -> Trans: " + subtitles[c].trans);
+    }
+
+    setLog("working", "در حال ترجمه مجدد خط #" + subtitles[idx].index + "...");
+    try {
+      const res = await callGeminiWithRetry([{ id: idx, text: subtitles[idx].orig }], contextLines, null);
+      if (res && res[0]) {
+        subtitles[idx].trans = res[0].translation.trim();
+        saveProgress();
+        renderTable();
+        updateUIState();
+        setLog("done", "خط #" + subtitles[idx].index + " دوباره ترجمه شد.");
+      }
+    } catch (e) {
+      setLog("error", e.message);
+    }
+  }
+
+  async function fetchAvailableModels() {
+    const apiKey = $("apiKey").value.trim();
+    if (!apiKey) return alert("ابتدا کلید API را وارد کنید.");
+    setLog("working", "در حال دریافت لیست مدل‌های مجاز از Google AI Studio...");
+    try {
+      const res = await fetch("https://generativelanguage.googleapis.com/v1beta/models?key=" + encodeURIComponent(apiKey));
+      const data = await res.json();
+      if (!res.ok) throw new Error((data && data.error && data.error.message) || ("HTTP " + res.status));
+
+      const validModels = (data.models || [])
+        .filter(m => m.supportedGenerationMethods && m.supportedGenerationMethods.includes("generateContent"))
+        .map(m => ({ id: m.name.replace("models/", ""), display: m.displayName || m.name.replace("models/", "") }))
+        .filter(m => m.id.includes("gemini") || m.id.includes("gemma"));
+
+      if (validModels.length === 0) {
+        setLog("error", "مدلی برای این کلید یافت نشد.");
+        return;
+      }
+
+      const sel = $("modelSelect");
+      const currentVal = $("modelId").value;
+      sel.innerHTML = "";
+      const grp = document.createElement("optgroup");
+      grp.label = "مدل‌های فعال روی کلید شما (" + validModels.length + ")";
+      validModels.forEach(m => {
+        const opt = document.createElement("option");
+        opt.value = m.id;
+        opt.textContent = m.display + " (" + m.id + ")";
+        grp.appendChild(opt);
+      });
+      sel.appendChild(grp);
+      if (validModels.some(m => m.id === currentVal)) {
+        sel.value = currentVal;
+      } else {
+        sel.selectedIndex = 0;
+        $("modelId").value = sel.value;
+      }
+      setLog("done", validModels.length + " مدل فعال از حساب شما بارگذاری شد.");
+    } catch (e) {
+      setLog("error", "خطا در دریافت مدل‌ها: " + e.message);
+    }
+  }
+
+  function downloadSRT() {
+    const bom = "\uFEFF";
+    const output = subtitles.map(s => {
+      const text = (s.trans && s.trans.trim() !== "") ? s.trans.trim() : s.orig;
+      return s.index + "\n" + s.time + "\n" + text;
+    }).join("\n\n") + "\n";
+
+    const blob = new Blob([bom + output], { type: "text/plain;charset=utf-8" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = currentFileName;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+  }
+
+  // Event Listeners
+  $("fileInput").addEventListener("change", (e) => {
+    if (e.target.files && e.target.files[0]) handleFile(e.target.files[0]);
+  });
+
+  $("parsePasteBtn").addEventListener("click", () => {
+    const raw = $("rawPasteBox").value;
+    if (!raw.trim()) return alert("ابتدا متن فایل SRT را در کادر Paste کنید.");
+    currentFileName = "pasted_subtitle.fa.srt";
+    loadRawTextContent(raw, "متن Paste شده");
+  });
+
+  const dropzone = $("dropzone");
+  dropzone.addEventListener("dragover", (e) => { e.preventDefault(); dropzone.classList.add("dragover"); });
+  dropzone.addEventListener("dragleave", () => dropzone.classList.remove("dragover"));
+  dropzone.addEventListener("drop", (e) => {
+    e.preventDefault();
+    dropzone.classList.remove("dragover");
+    if (e.dataTransfer.files && e.dataTransfer.files[0]) handleFile(e.dataTransfer.files[0]);
+  });
+
+  $("toggleKeyBtn").addEventListener("click", () => {
+    const inp = $("apiKey");
+    inp.type = inp.type === "password" ? "text" : "password";
+  });
+  $("fetchModelsBtn").addEventListener("click", fetchAvailableModels);
+  $("modelSelect").addEventListener("change", () => { $("modelId").value = $("modelSelect").value; });
+  $("saveSettingsBtn").addEventListener("click", saveSettings);
+  $("clearSessionBtn").addEventListener("click", clearSavedSession);
+  $("startBtn").addEventListener("click", startTranslation);
+  $("stopBtn").addEventListener("click", () => { isRunning = false; if (abortController) abortController.abort(); updateUIState(); });
+  $("downloadBtn").addEventListener("click", downloadSRT);
+  $("filterMode").addEventListener("change", renderTable);
+
+  $("subtitleTableBody").addEventListener("input", (e) => {
+    if (e.target.tagName === "TEXTAREA") {
+      const idx = parseInt(e.target.getAttribute("data-idx"), 10);
+      if (!isNaN(idx) && subtitles[idx]) {
+        subtitles[idx].trans = e.target.value;
+        saveProgress();
+        updateUIState();
+      }
+    }
+  });
+
+  $("subtitleTableBody").addEventListener("click", (e) => {
+    if (e.target.classList.contains("retry-single-btn")) {
+      const idx = parseInt(e.target.getAttribute("data-idx"), 10);
+      if (!isNaN(idx)) retrySingleBlock(idx);
+    }
+  });
+
+  // Load saved state
+  try {
+    if (localStorage.getItem("gem_api_key")) $("apiKey").value = localStorage.getItem("gem_api_key");
+    if (localStorage.getItem("gem_model")) {
+      const sm = localStorage.getItem("gem_model");
+      $("modelId").value = sm;
+      for (let opt of $("modelSelect").options) {
+        if (opt.value === sm) { $("modelSelect").value = sm; break; }
+      }
+    }
+    if (localStorage.getItem("gem_lang")) $("targetLang").value = localStorage.getItem("gem_lang");
+    if (localStorage.getItem("gem_prompt")) $("systemPrompt").value = localStorage.getItem("
